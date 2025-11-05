@@ -28,33 +28,38 @@ Software: Keil µVision IDE
 #### Program
 
 ```
-$MOD51                  
-ORG 0000H
+ORG 0000H        
+
 MAIN:
-    MOV 90H, #0FFH      
-    MOV 89H, #10H       
-AGAIN:
-    CPL 90H             
-    ACALL DELAY_1S      
-    SJMP AGAIN          
-DELAY_1S:
-    MOV R2, #20        
-DELAY_LOOP:
-    MOV 8DH, #3CH       
-    MOV 8BH, #0B0H      
-    SETB 8EH            
+    MOV TMOD, #10H    ; Timer 1 in Mode 1 (16-bit timer)
+    CLR P1.7          ; Initialize LED OFF
+
+REPEAT:
+    CPL P1.7          ; Toggle LED connected to Port 1.7
+    ACALL DELAY       ; Call 5 ms delay
+    SJMP REPEAT       ; Repeat forever
+
+;------------------------------------
+; Subroutine: 5 ms delay using Timer 1
+;------------------------------------
+DELAY:
+    MOV TH1, #0ECH    ; Load high byte for 5 ms delay
+    MOV TL1, #077H    ; Load low byte for 5 ms delay
+    SETB TR1          ; Start Timer 1
+
 WAIT:
-    JNB 8FH, WAIT       
-    CLR 8EH             
-    CLR 8FH             
-    DJNZ R2, DELAY_LOOP 
-    RET
+    JNB TF1, WAIT     ; Wait until Timer 1 overflows
+    CLR TR1           ; Stop Timer 1
+    CLR TF1           ; Clear overflow flag
+    RET               ; Return to main program
 
 END
 ```
 ## OUTPUT IMAGE FROM MASM SOFTWARE
-<img width="373" height="565" alt="Screenshot 2025-10-29 111817" src="https://github.com/user-attachments/assets/6904cc4b-5b9e-4327-b6a4-b135f3b997eb" />
-<img width="765" height="533" alt="Screenshot 2025-10-29 111754" src="https://github.com/user-attachments/assets/a3587fa7-e528-4bf3-9b6c-1881dc460772" />
+<img width="313" height="576" alt="image" src="https://github.com/user-attachments/assets/4c4f8e69-f75f-4904-b99b-a2b85cfc8bca" />
+<img width="882" height="501" alt="image" src="https://github.com/user-attachments/assets/a90f6efa-f6b6-4093-91c3-049fa1272889" />
+
+
 
 ## RESULT
 The program was successfully executed using Keil µVision.
